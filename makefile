@@ -9,14 +9,14 @@ download-compose-bin:
 	curl -SL https://github.com/docker/compose/releases/download/${COMPOSEVERSION}/docker-compose-${OS}-${OS2} -o docker-compose2
 	chmod +x docker-compose2
 	
+AMCAT4_VERSION := 4.2.11
+
 compose-file:
-	curl https://raw.githubusercontent.com/ccs-amsterdam/amcat4docker/main/docker-compose.yml -o docker-compose-render.yml 
+	curl -L https://github.com/ccs-amsterdam/amcat4/releases/download/v$(AMCAT4_VERSION)/docker-compose.yml -o docker-compose-render.yml
 	sed -i 's/container_name: /container_name: render-/g' docker-compose-render.yml
-	sed -i 's/elastic7:9200/render-elastic7:9200/g' docker-compose-render.yml
-	sed -i 's|http://amcat|http://render-amcat|g' docker-compose-render.yml
 
 spin-up:
-	./docker-compose2 -f docker-compose-render.yml up -d --pull="missing" --quiet-pull
+	AMCAT4_VERSION=$(AMCAT4_VERSION) ./docker-compose2 -f docker-compose-render.yml --profile deploy up -d --pull="missing" --quiet-pull
 
 wait:
 	sleep 60 # wait for container to spin-up

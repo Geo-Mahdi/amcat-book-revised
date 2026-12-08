@@ -24,10 +24,9 @@ The `amcat`-suite consists of several packages for text analysis. It has two mai
 to **standardize** text analysis tasks with **easy to use** software, while offering quality-of-life features for power users.
 It consists of several different software packages, which are usually used together:
 
--   [`amcat4`](https://github.com/ccs-amsterdam/amcat4) takes care of **document storage**, provides fine-grained **data access control** (e.g., to restrict access to the parts of a dataset which are copyrighted, proprietary or (privacy-)sensitive) and supports fast queries using [Elasticsearch](https://www.elastic.co/what-is/elasticsearch)
--   [`middlecat`](https://github.com/ccs-amsterdam/middlecat) provides **authentication methods** to support the fine-grained **data access control** built into `amcat4` (e.g., to make datasets available for which data owners have restricted full text access)
--   [`amcat4client`](https://github.com/ccs-amsterdam/amcat4client) offers a user interface, which makes it easy to **query documents from `amcat4` via a web interface**, share data with collaborators or the public and present your corpora to stakeholders, the community or the public
--   [`amcat4apiclient`](https://github.com/ccs-amsterdam/amcat4apiclient) provides bindings to **manage and query corpora from the `Python` programming language** via `amcat4`'s REST API
+-   [`amcat4`](https://github.com/ccs-amsterdam/amcat4) takes care of **document storage** and, since version 4.2, also contains the **web interface**. It, provides fine-grained **data access control** (e.g., to restrict access to the parts of a dataset which are copyrighted, proprietary or (privacy-)sensitive) and supports fast queries using [Elasticsearch](https://www.elastic.co/what-is/elasticsearch). The web interface makes it easy to **query documents via your browser**, share data with collaborators or the public and present your corpora to stakeholders, the community or the public
+-   [`middlecat`](https://github.com/ccs-amsterdam/middlecat) provides **authentication methods** (an OIDC login provider can be used instead) to support the fine-grained **data access control** built into `amcat4` (e.g., to make datasets available for which data owners have restricted full text access)
+-   [`amcat4py`](https://github.com/ccs-amsterdam/amcat4py) provides bindings to **manage and query corpora from the `Python` programming language** via `amcat4`'s REST API
 -   [`amcat4r`](https://github.com/ccs-amsterdam/amcat4r) provides bindings to **manage and query corpora from the `R` programming language** via `amcat4`'s REST API
 
 These core packages can be extended by powerful addons which provide additional features:
@@ -39,8 +38,13 @@ You can use many of these packages individually or you create a full setup, whic
 
 ![amcat-framework](media/amcat-flow.drawio.png)
 
+::: {.callout-warning}
+# Picture needs a retake
+This diagram still shows `amcat4client` as a separate part. Since AmCAT 4.2 the web interface ships with `amcat4`.
+:::
+
 It might seem like this is overly complicated, given that all of the features are also available in other software packages, some of which you will also be familiar with already. 
 However, the main reason that functions are split between different software modules is to make development easier and more transparent.
-**If you are only interested in amcat's capabilities, you can use it on [our servers](#run-on-our-servers) or conveniently install everything at once through [docker](#setup-through-docker).**
+**If you are only interested in amcat's capabilities, you can use it on [our servers](#run-on-our-servers) or conveniently install everything at once through [docker](#amcat-in-your-personal-computer).**
 
 If you want to learn more about the project, have a look at the [about chapter](#about-amcat).

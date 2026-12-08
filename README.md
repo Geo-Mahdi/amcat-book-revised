@@ -1,33 +1,27 @@
-# The amcat book
+# The AmCAT book, revised for AmCAT 4.2.11
 
-To view this book, visit https://amcat.nl/book/.
+This is a working copy of the [AmCAT book](https://amcat.nl/book/) ([source](https://github.com/JBGruber/amcat-book), by Johannes Gruber, Sofia Gil-Clavel, Wouter van Atteveldt and others), revised so its instructions match **AmCAT 4.2.11**, the last release of AmCAT that uses Elasticsearch (tag [`v4.2.11`](https://github.com/ccs-amsterdam/amcat4/releases/tag/v4.2.11), 6 May 2026).
+It is not the official book, and it changes nothing there.
 
-To preview the book as a website:
+## What changed
 
-```bash
-git clone https://github.com/ccs-amsterdam/amcat-book.git
-quarto preview
-```
+- **Chapter 2, Getting started**, rewritten:
+  - Docker installation per system, with the Windows `.exe` installer and a check that Docker itself works (`docker compose version`, `docker run hello-world`).
+  - Download of the two release files `docker-compose.yml` and `default.env.example` (saved as `.env`) instead of the outdated `amcat4docker` file; the `.env` file is needed, otherwise nothing starts.
+  - `docker compose up -d` instead of `# docker-compose up --pull="missing" -d`.
+  - Settings through `.env` (`AMCAT4_VERSION`, `AMCAT4_URL`, `amcat4_auth`, `amcat4_admin_email`, `ELASTIC_MEMORY`, data and snapshot storage); update, stop and backup steps.
+  - Login modes of 4.2.11 (`no_auth`, `allow_guests`, `allow_authenticated_guests`); `create-test-index` for the test project.
+  - The outdated non-Docker setup (Elasticsearch 7, `amcat4client`, nginx) replaced by a short pointer to the AmCAT README.
+  - R and Python clients: API address `/api`, `amcat_login()` and API keys instead of passwords, R-universe install.
+- **Chapter 3, Storage**: all API addresses `/amcat` → `/api`; API docs at `/api/docs`; API keys (`X-API-Key` header) for cURL; the removed `GET .../documents` call replaced by a query; field types of 4.2.11.
+- **Chapter 4, Sharing**: five roles including Observer, guest role per project, R functions without passwords and with their arguments.
+- **Chapter 1 and the welcome page**: the web interface now ships with `amcat4`; `amcat4py` instead of `amcat4apiclient`.
+- **Build**: `makefile` uses the 4.2.11 release compose file; the publish workflow no longer publishes (manual render only).
 
-To render as book (html and pdf):
+## Still to do
 
-```bash
-quarto render
-```
+Screenshots and diagrams that show the old AmCAT 4.0 interface are marked in the text with a **"needs a retake"** box. They need new pictures taken from a running AmCAT 4.2.11. The Windows steps should also be tried once on a Windows computer.
 
-This needs a working amcat instance though.
-You can use the included [makefile](makefile) to spin one up and render the book:
+## Build
 
-```bash
-make all
-```
-
-## Install dependencies
-
-You need [quarto]() and [R]() to render the book.
-To handle required packages, the project uses a virtual environment (for both R and Python) with [renv](https://github.com/rstudio/renv/).
-To automatically install all required R packages use:
-
-```r
-install.packages("renv")
-```
+You need [Quarto](https://quarto.org) and R to render the book (see `renv.lock`). `make all` starts an AmCAT 4.2.11 in Docker, loads the test data and renders the book.

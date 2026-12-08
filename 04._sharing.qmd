@@ -5,32 +5,40 @@ execute:
 bibliography: references.bib
 ---
 
-In this chapter, we describe the different roles you can get a give to access your indexes, and how to use them to safely share your data. Roles are important because they determine how much users can view and modify in your data.
+In this chapter, we describe the different roles you can get a give to access your projects, and how to use them to safely share your data. Roles are important because they determine how much users can view and modify in your data.
 
 ## Access Management
 
-In AmCAT, there are four types of roles:
+In AmCAT 4.2.11, a user can have one of five roles on a project (or no role at all):
 
-* Admin: It is a user that can modify other users' roles and perform any changes to the data.
-* Writer: A user that can modify the data.
-* Reader: A user that can see the data.
-* Metareader: A user that can see all the data fields, but only a snippet of the text.
+* Admin: can manage users, edit project settings and change everything.
+* Writer: can upload and edit documents.
+* Reader: can view all document data.
+* Metareader: can search documents, but only view document metadata. Project admins control which fields count as metadata, and can allow snippets (a limited number of characters) of other fields.
+* Observer: can find the project and see project metadata, but cannot search documents.
+
+Each project also has a guest role: the role that every user without an explicit role gets (for example none, observer or metareader).
 
 You can add users with their respective roles using the [Graphic User Interface (GUI)](#access-managament-via-the-graphic-user-interface) or via the [Application Programming Interface (API)](#access-managament-via-the-application-programming-interface). 
 
 ### Access Managament via the Graphic User Interface
 
-To modify the access to an index, the index has to already exist. For this example, I will refer to the index "Example Index" that we created in chapter 3 [Document Storage](#03._storage). Nevertheless, all the steps apply to any other index.
+To modify the access to a project, the project has to already exist. For this example, I will refer to the project "Example Index" that we created in chapter 3 [Document Storage](#03._storage). Nevertheless, all the steps apply to any other project.
 
-Go ahead and open the index by clicking on it:
+::: {.callout-warning}
+# Screenshots need a retake
+The screenshots in this section show the AmCAT 4.0 interface. In AmCAT 4.2.11 you open the project from *Projects*, and manage access on its *Users* page (people and their roles) and *Settings* page (the guest role). Each role is explained by the help icon on the Users page.
+:::
+
+Go ahead and open the project by clicking on it:
 
 ![](media/amcat-4.1-1.png)
 
-From there navigate to "Index Admin" ![](media/amcat-4.1-2.png) located at the top of the window. In there, you will the XXX: Settings and Users.
+From there navigate to the project settings ![](media/amcat-4.1-2.png). There you will find two pages: Settings and Users.
 
 ![](media/amcat-4.1-3.png)
 
-The default settings is that yours and the guest's roles are Metareaders. This means that both of you can only access the date, title, url etc, and snippets of the text when you search. 
+On the Settings page you choose the guest role, the role of everyone who has no explicit role in this project.
 
 To change these roles, you can navigate to "Users". This will open the following window:
 
@@ -39,48 +47,38 @@ From there, you can add a user by clicking "Add user" ![](media/amcat-4.1-5.png)
 
 ![](media/amcat-4.1-6.png)
 
-Now, you can add all the users' emails, including your, with their respective roles. Click "Create" when you are done. To see the changes applied, you need to log-off and log-in again. 
+Now, you can add all the users' emails, including your, with their respective roles. Click "Create" when you are done. 
 
 
 
 ### Access Managament via the Application Programming Interface
 
 
+In `R`, list the users of the server:
+
 ```{r}
 list_users()
 ```
 
-```{r}
-#| eval: false
-create_user(
-  email = "user@example.com",
-  password = "test",
-  global_role = "writer",
-  index_access = "state_of_the_union"
-)
-```
-
-While you are here, it probably makes sense to change the admin password to something secure:
+Give someone a role on the server (there are no passwords; users sign in with their email address):
 
 ```{r}
 #| eval: false
-modify_user(email = "admin", new_password = "a")
+create_user(email = "user@example.com", role = "writer")
+modify_user(email = "user@example.com", role = "reader")
 ```
+
+Give someone a role on one project, change it, or take it away:
 
 ```{r}
 #| eval: false
-add_index_user()
+add_index_user(index = "state_of_the_union", email = "user@example.com", role = "metareader")
+modify_index_user(index = "state_of_the_union", email = "user@example.com", role = "reader")
+delete_index_user(index = "state_of_the_union", email = "user@example.com")
+list_index_users(index = "state_of_the_union")
 ```
 
-```{r}
-#| eval: false
-delete_index_user()
-```
-
-```{r}
-#| eval: false
-modify_index_user()
-```
+The Python client has the same functions (`add_index_user`, `modify_index_user`, `delete_index_user`, `list_index_users`).
 
 ## Document Sharing
 

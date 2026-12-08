@@ -22,9 +22,9 @@ tibble::tribble(
   "pandoc", paste0(unlist(rmarkdown::pandoc_version()), collapse = "."),
   "R", paste0(R.version$major, ".", R.version$minor),
   "Python", reticulate::py_config()[["version"]],
-  "amcat4", "",
+  "amcat4", "4.2.11 (last Elasticsearch release)",
   "amcat4r", paste0(packageVersion("amcat4r"), collapse = "."),
-  "amcat4apiclient", py_info[py_info[, "package"] == "amcat4apiclient", "version"],
+  "amcat4py", py_info[py_info[, "package"] == "amcat4py", "version"],
   "operating system", paste(info["sysname"], info["release"])
 ) |> 
   knitr::kable()

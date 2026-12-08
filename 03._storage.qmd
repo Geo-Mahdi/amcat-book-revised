@@ -11,7 +11,7 @@ This chapter covers how you can upload, change, query, and delete documents and 
 Some basic tasks are implemented in the [Web user interface](#manage-documents-with-a-client), for the rest you need to use [one of the clients](#manage-documents-with-a-client) in `R` or `Python` or another means to call the API (e.g., through [cURL](https://en.wikipedia.org/wiki/CURL) as shown below).
 You can also use the API calls to build your own client.
 
-More information on the API can be found on every amcat4 instance at `/redoc` (e.g., <http://localhost/amcat/redoc>).
+More information on the API can be found on every AmCAT instance at `/api/docs` (e.g., <http://localhost/api/docs>).
 
 Let us know about it and we will promote your new API wrapper package here.
 
@@ -20,7 +20,14 @@ Let us know about it and we will promote your new API wrapper package here.
 
 ### Upload 
 
-From the Graphic User Interface (GUI), you can “Create an Index” by uploading it as a csv file. 
+From the Graphic User Interface (GUI), you can create a project and upload a csv file into it.
+
+::: {.callout-warning}
+# Screenshots need a retake
+The screenshots in this section show the AmCAT 4.0 interface, which spoke of "indices".
+In AmCAT 4.2.11 you click *Projects* and *Create project*, and then upload the csv file on the *Data* page of the project (tab *Upload*).
+The steps below (prepare a csv, choose field types, choose the identifier column, upload) still apply, but the screenshots and some button names should be retaken.
+:::
 
 Navigate to your favorite spreadsheet (e.g. Excel) and create something that resembles the following:
 
@@ -62,13 +69,18 @@ Now, you can press “Upload 15 documents”, which is the number of rows in the
 
 ![](media/amcat-3.1-10.png)
 
-Now you can navigate to your indeces and find your newly made index:
+Now you can go to *Projects* and find your new project:
 
 ![](media/amcat-3.1-11.png)
 
 ### Visualize 
 
 One of AmCAT features is that it allows you to perform some basic visualizations. To do so in the main window, you first need to enable them. 
+
+::: {.callout-warning}
+# Screenshots need a retake
+These screenshots show the AmCAT 4.0 interface. In AmCAT 4.2.11 the display options are on the *Fields* page of the project, and the results on its *Dashboard* page.
+:::
 
 For this, you just need to click on “Enable visualizations in field settings”.
 
@@ -89,8 +101,9 @@ You can go back to the main window by clicking on "Dashboard" ![](media/amcat-3.
 
 ## Manage Documents with the API
 
-For this overview, we log into a local `amcat4` (i.e., `http://localhost/amcat`).
-Replace this with the address to the `amcat4` instance you are working with (e.g., `https://opted.amcat.nl/api`).
+For this overview, we log into a local AmCAT (i.e., `http://localhost/api`).
+Replace this with the address of the AmCAT instance you are working with, followed by `/api` (e.g., `https://amcat4.labs.vu.nl/api`).
+On a server that requires login, create an API key under *API Keys* in your account menu in the web interface and pass it to the login function (`api_key = "..."` in R, `api_key="..."` in Python).
 
 We first need to log in:
 
@@ -101,7 +114,7 @@ We first need to log in:
 ```{r}
 #| eval: false
 library(amcat4r)
-amcat_login("http://localhost/amcat")
+amcat_login("http://localhost/api")
 ```
 
 ```{r}
@@ -109,7 +122,7 @@ amcat_login("http://localhost/amcat")
 #| eval: false
 #| message: false
 library(amcat4r)
-amcat_login("http://localhost/amcat", cache = 2L, force_refresh = T)
+amcat_login("http://localhost/api", cache = 2L, force_refresh = T)
 ```
 
 #### Python
@@ -118,7 +131,7 @@ amcat_login("http://localhost/amcat", cache = 2L, force_refresh = T)
 #| eval: false
 #| message: false
 from amcat4py import AmcatClient
-amcat = AmcatClient("http://localhost/amcat")
+amcat = AmcatClient("http://localhost/api")
 if amcat.login_required():
     amcat.login()
 ```
@@ -126,14 +139,13 @@ if amcat.login_required():
 
 #### cURL
 
-There is no dedicated way at the moment to get a token via cURL.
-You can still use cURL with instances that do not require authentication or by copying the token from `Python` or `R`.
-In these cases, you can make requests with an extra header, for example:
+On instances that do not require authentication (such as a local AmCAT with `no_auth`) you need no key.
+On other instances, create an API key under *API Keys* in your account menu in the web interface, and send it with every request in the `X-API-Key` header, for example:
 
 ```{bash, eval=FALSE}
-AMCAT_TOKEN="YOUR_TOKEN"
-curl -s http://localhost/amcat/index/ \
-  -H "Authorization: Bearer ${AMCAT_TOKEN}"
+AMCAT_API_KEY="YOUR_API_KEY"
+curl -s http://localhost/api/index/ \
+  -H "X-API-Key: ${AMCAT_API_KEY}"
 ```
 
 :::
@@ -158,11 +170,11 @@ amcat.list_indices()
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/
+curl -s http://localhost/api/index/
 ```
 :::
 
-You can see that the test index we added in the [Data Layer](#data-layer) section is here and that it is called "state_of_the_union".
+You can see that the test project we added in the [Test data](#test-data) section is here and that it is called "state_of_the_union".
 <!-- The `role` information here refers to the guest role, which means what access to the index a user has if they are granted no specific rights. -->
 <!-- For this special case of an index, a guest user can do everything to this index, including deleting in. -->
 To see everyone who has been granted access to an index we can use:
@@ -186,7 +198,7 @@ amcat.list_index_users(index="state_of_the_union")
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/state_of_the_union/users
+curl -s http://localhost/api/index/state_of_the_union/users
 ```
 :::
 
@@ -217,7 +229,8 @@ for k, v in sotu[1].items():
 To not clog the output, we save it into file and display only the beginning:
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/state_of_the_union/documents > sotu.json
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
+  -H 'Content-Type: application/json' -d '{}' > sotu.json
 # show the first few characters only
 head -c 150 sotu.json
 ```
@@ -241,8 +254,7 @@ new_doc <- data.frame(
   date = as.Date("2022-01-01"),
   president = "test",
   year = "2022",
-  party = "test",
-  url = "test"
+  party = "test"
 )
 upload_documents(index = "state_of_the_union", new_doc)
 ```
@@ -258,8 +270,7 @@ new_doc = {
   "date": datetime.strptime("2022-01-01", '%Y-%m-%d'),
   "president": "test",
   "year": "2022",
-  "party": "test",
-  "url": "test"
+  "party": "test"
 }
 amcat.upload_documents("state_of_the_union", [new_doc])
 ```
@@ -267,7 +278,7 @@ amcat.upload_documents("state_of_the_union", [new_doc])
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
+curl -s -X POST http://localhost/api/index/state_of_the_union/documents \
   -H "Content-Type: application/json" \
   -d '{
          "documents":[
@@ -277,8 +288,7 @@ curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
                "date":"2022-01-01",
                "president":"test",
                "year":"2022",
-               "party":"test",
-               "url":"test"
+               "party":"test"
             }
          ]
       }'
@@ -308,7 +318,7 @@ pp.pprint(res)
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```
@@ -339,14 +349,15 @@ amcat.get_fields("state_of_the_union")
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/state_of_the_union/fields
+curl -s http://localhost/api/index/state_of_the_union/fields
 ```
 :::
 
-You can see that there are five different types in this index: date, keyword, text, url and double.
-Keyword, text, url are all essentially the same type in `R`, namely character strings.
+You can see that there are four different types in this index: date, keyword, text and integer.
+Keyword and text are essentially the same type in `R`, namely character strings.
+AmCAT 4.2.11 knows these field types: text, keyword, date, number, integer, boolean, url, tag, image, video, audio, object, vector and geo_point.
 The date needs to be a `POSIXct` class, which you can create with `as.Date`.
-Year should be a double, i.e., a numeric value or integer.
+Year should be an integer, i.e., a whole number.
 
 You can add new fields to this, for example, if you want to add a keyword to the documents:
 
@@ -368,7 +379,7 @@ amcat.set_fields("state_of_the_union", {"keyword":"keyword"})
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/fields \
+curl -s -X POST http://localhost/api/index/state_of_the_union/fields \
   -H 'Content-Type: application/json' \
   -d '{"keyword":"keyword"}'
 ```
@@ -396,13 +407,13 @@ pp.pprint(res)
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```
 :::
 
-This is because it is empty for this document, just as the url field, which is absent from all documents in this index.
+This is because it is empty for this document, just as it is for all other documents in this index.
 We can add something to the new field and see if it shows up:
 
 ::: {.panel-tabset}
@@ -443,17 +454,17 @@ pp.pprint(res)
 
 ```{bash, eval=FALSE}
 #| eval: false
-test_doc=$(curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+test_doc=$(curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results[]._id")
-curl -s -X PUT http://localhost/amcat/index/state_of_the_union/documents/${test_doc} \
+curl -s -X PUT http://localhost/api/index/state_of_the_union/documents/${test_doc} \
   -H 'Content-Type: application/json' \
   -d '{"keyword": "test"}'
 ```
 
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```
@@ -489,7 +500,7 @@ amcat.get_fields("new_index")
 
 ```{bash, eval=FALSE}
 #| eval: false
-curl -s -X POST http://localhost/amcat/index/ \
+curl -s -X POST http://localhost/api/index/ \
   -H 'Content-Type: application/json' \
   -d '{
         "name": "new_index",
@@ -498,8 +509,8 @@ curl -s -X POST http://localhost/amcat/index/ \
 ```
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/
-curl -s http://localhost/amcat/index/new_index/fields
+curl -s http://localhost/api/index/
+curl -s http://localhost/api/index/new_index/fields
 ```
 
 :::
@@ -557,7 +568,7 @@ amcat.get_fields("new_index")
 
 ```{bash, eval=FALSE}
 #| eval: false
-curl -s -X POST http://localhost/amcat/index/new_index/documents \
+curl -s -X POST http://localhost/api/index/new_index/documents \
   -H "Content-Type: application/json" \
   -d '{
          "documents":[
@@ -575,7 +586,7 @@ curl -s -X POST http://localhost/amcat/index/new_index/documents \
 ```
 
 ```{bash, eval=FALSE}
-curl -s http://localhost/amcat/index/new_index/fields
+curl -s http://localhost/api/index/new_index/fields
 ```
 
 :::
@@ -605,7 +616,7 @@ amcat.delete_index("new_index")
 
 ```{bash, eval=FALSE}
 #| eval: false
-curl -s -X DELETE http://localhost/amcat/index/new_index
+curl -s -X DELETE http://localhost/api/index/new_index
 ```
 :::
 
@@ -638,7 +649,7 @@ pp.pprint(res)
 #### cURL
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```
@@ -700,7 +711,7 @@ pp.pprint(res)
 
 ```{bash, eval=FALSE}
 #| eval: false
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
+curl -s -X POST http://localhost/api/index/state_of_the_union/documents \
   -H "Content-Type: application/json" \
   -d '{
         "documents":[
@@ -719,7 +730,7 @@ curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
 ```
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```
@@ -775,7 +786,7 @@ pp.pprint(res)
 
 ```{bash, eval=FALSE}
 #| eval: false
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
+curl -s -X POST http://localhost/api/index/state_of_the_union/documents \
   -H "Content-Type: application/json" \
   -d '{
         "documents":[
@@ -792,7 +803,7 @@ curl -s -X POST http://localhost/amcat/index/state_of_the_union/documents \
 ```
 
 ```{bash, eval=FALSE}
-curl -s -X POST http://localhost/amcat/index/state_of_the_union/query \
+curl -s -X POST http://localhost/api/index/state_of_the_union/query \
   -H 'Content-Type: application/json' \
   -d '{"filters":{"title":["test"]}}' | jq -r ".results"
 ```

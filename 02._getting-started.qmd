@@ -1,39 +1,51 @@
 ---
 title: "Getting started"
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
-::: {.callout-important}
-# Will change soon
-**This is work in progress.**
-Passages highlighted in red are likely to change soon.
+::: {.callout-note}
+# Which AmCAT version this chapter describes
+This chapter describes **AmCAT 4.2.11**, the last release of AmCAT that uses Elasticsearch (released 6 May 2026).
+It uses the Docker images `ccsamsterdam/amcat4_backend:4.2.11` and `ccsamsterdam/amcat4_frontend:4.2.11`.
+Older guides that mention `amcat4docker`, `amcat4client`, `ngincat` or `http://localhost/amcat` describe AmCAT 4.0 and 4.1 and no longer apply.
 :::
 
 In this chapter, we show you how to download, set up, and start AmCAT.
 
 ![AmCAT instance after following this chapter](media/amcat-flow-getting-started.drawio.png)
 
-In the [Installing and accessing AmCAT](#Installing-and-accessing-AmCAT) section, it is sufficient if you choose one of the sub-sections to follow.
-We explain how you can run AmCAT 
+::: {.callout-warning}
+# Picture needs a retake
+This diagram still shows the old setup with a separate client container. In AmCAT 4.2 there are three parts: the Caddy web server with the web interface (`amcat4_frontend`), the AmCAT API (`amcat4_backend`) and Elasticsearch.
+:::
 
-- [on our servers](#run-on-our-servers), which we recommend for testing purposes;
-- [through a Docker image](#setup-through-docker), which we recommend for most people who want to conduct a research project and/or share data online;
-- [or install AmCAT directly on your system](#setup-on-your-own-server), which we only recommend for advanced users, who want a customised setup.
+In the [Installing and accessing AmCAT](#installing-and-accessing-amcat) section, it is sufficient if you choose one of the sub-sections to follow.
+We explain how you can run AmCAT
 
-In the [Frontend](#frontend) section, it makes sense to cover the [amcat4client](#amcat4client), which provides a react web interface to query data.
-Then you can select to either install the [R](#amcat4r) or [Python](#amcat4py) client.
+- [on our servers](#run-on-our-servers), which we recommend for trying AmCAT out;
+- [on your own computer or server with Docker](#amcat-in-your-personal-computer), which we recommend for most people who want to conduct a research project and/or share data online;
+- [or install AmCAT directly on your system](#setup-on-your-own-server), which we only recommend for developers.
+
+Then you can install the [R or Python client](#api-client).
 
 ## Installing and accessing AmCAT
 ### Run on our servers
 
-::: {.callout-important}
-# Coming soon...
-:::
+The Societal Analytics Lab at VU Amsterdam runs an AmCAT server at <https://amcat4.labs.vu.nl>.
+You can sign in with any valid email address, but most projects require authorization to see and use.
+Lab members can also create their own projects and upload their own data.
+Contact the lab at [analytics-lab.fsw@vu.nl](mailto:analytics-lab.fsw@vu.nl) for access.
 
 ### AmCAT in your personal computer
 
-Let’s first install AmCAT in your computer. For this, you need to: 1.Install Docker, 2.Copy the "docker-compose.yml” file in your computer, and 3.Run the file via terminal. It sounds hard, but do not worry, I will visually walk you through each step.
+To install AmCAT on your computer you need to:
+
+1. install Docker,
+2. download two files, `docker-compose.yml` and `.env`, into one folder, and
+3. start AmCAT with one command.
+
+It sounds hard, but do not worry, we will walk you through each step.
 
 #### Install Docker
 
@@ -47,611 +59,267 @@ If you want to learn more, have a look [here](https://www.docker.com/resources/w
 A side effect is that we can easily develop AmCAT for all operating systems at once and you can be sure that we do not fall behind on developing AmCAT for your operating system of choice.
 :::
 
-Docker is a software that allows easy creation and portability of software in something called containers. AmCAT is stored in one of such containers. To install it, you need to first install Docker: [https://www.docker.com/get-started/](https://www.docker.com/get-started/). To install Docker, you can head over to the Docker website to get [Docker Desktop](https://docs.docker.com/get-docker/) or the [Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/) to use Docker from the command line.^[On Ubuntu and Debian, the Docker Compose version in the repos is too old. You can use this gist to update it: <https://gist.github.com/JBGruber/db4de49ee106889b969a277f800c05b8>] For a visual guide, you can check the video Johannes Gruber (2024) made: [https://www.youtube.com/watch?v=iMyCdd5nP5U](https://www.youtube.com/watch?v=iMyCdd5nP5U). Remember that to use Docker, you do NOT need to create an account.
+Docker is a software that allows easy creation and portability of software in something called containers. AmCAT runs in such containers.
+You do NOT need a Docker account.
 
-Docker Desktop makes installation easier if you do not use a package manager (which many Windows and MacOS users do not). Docker Desktop looks like this:
+- **Windows:** download the installer (`Docker Desktop Installer.exe`) from the [Docker Desktop for Windows page](https://docs.docker.com/desktop/setup/install/windows-install/) and double-click it. Use the installer, not a terminal command. Keep the option to use WSL 2 switched on, and restart your computer if the installer asks for it.
+- **MacOS:** download Docker Desktop for your chip (Apple silicon or Intel) from the [Docker Desktop for Mac page](https://docs.docker.com/desktop/setup/install/mac-install/) and drag it to Applications.
+- **Linux:** install the [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin following the instructions for your distribution, or Docker Desktop for Linux.
+
+For a visual guide, you can check the video Johannes Gruber (2024) made: [https://www.youtube.com/watch?v=iMyCdd5nP5U](https://www.youtube.com/watch?v=iMyCdd5nP5U).
+
+Docker Desktop looks like this:
 
 ![Docker_Desktop](media/amcat-2.1.2_1.png){width=600}
 
-#### Copy the docker-compose.yml file in your computer
+::: {.callout-important}
+# Check that Docker itself works before you continue
+Start Docker Desktop and wait until it says that the Docker Engine is running.
+Then open a terminal (on Windows: *Windows PowerShell*) and type:
 
-To install the AmCAT data layer, you should use our Docker Compose file. You can get it from [here](https://raw.githubusercontent.com/ccs-amsterdam/amcat4docker/main/docker-compose.yml) (save the file as "docker-compose.yml").
+```bash
+docker compose version
+docker run hello-world
+```
 
-In general, Gruber (2024) explains how to copy a “docker-compose.yml” file depending on the Operating System (OS). Here, we visually follow the steps for the AmCAT “docker-compose.yml” using a Windows OS. Access the AmCAT “docker-compose.yml” here: [https://raw.githubusercontent.com/ccs-amsterdam/amcat4docker/main/docker-compose.yml](https://raw.githubusercontent.com/ccs-amsterdam/amcat4docker/main/docker-compose.yml). 
+The first command should print a version number (v2 or higher).
+The second should print "Hello from Docker!".
+If either of them fails, or containers stay at "Created" or "Creating" forever, the problem is in Docker, not in AmCAT.
+On Windows, the usual fixes are: restart Docker Desktop, check that virtualization is switched on in your computer's BIOS, run `wsl --update` in PowerShell, or reinstall Docker Desktop with the `.exe` installer.
+:::
 
-![AmCAT_DockerCompose1](media/amcat-2.1.2_2.png){width=600}
+#### Download the two AmCAT files
 
-Now, press the right button of your mouse. That will display the following menu:
+AmCAT needs two files, which must sit together in one folder:
 
-![AmCAT_DockerCompose2](media/amcat-2.1.2_3.png){width=600}
+- `docker-compose.yml` says which containers to start;
+- `.env` holds your settings. **Without this file nothing starts**, because it tells Docker to run the full AmCAT stack (`COMPOSE_PROFILES=deploy`).
 
-From there, press the option “Save Page As…” and save it in any location you want:
+1. Make a new folder, for example `amcat4` in your Documents folder.
+2. Open the [AmCAT 4.2.11 release page](https://github.com/ccs-amsterdam/amcat4/releases/tag/v4.2.11).
+3. Under **Assets**, click `docker-compose.yml` and `default.env.example` to download them. Move both into your new folder.
+4. Rename `default.env.example` to `.env` (a dot, then `env`, nothing after it).
 
-![AmCAT_DockerCompose3](media/amcat-2.1.2_4.png){width=600}
+On Windows, Explorer hides file extensions by default, so a file can quietly end up as `.env.txt` or `docker-compose.yml.txt`.
+To see the real names, press *View / Show / File name extensions* in Explorer:
 
-By default, Windows saves any “weird” file as “txt”:
+![Show file name extensions](media/amcat-2.1.2_7.png){width=600}
 
-![AmCAT_DockerCompose4](media/amcat-2.1.2_5.png){width=600}
+Now you can see the full names, and delete any extra `.txt`:
 
-So, we need to explicitly tell Windows that our file is a “yml” type. To do so, you need to press View/Show/File name extensions:
+![File with an extra .txt](media/amcat-2.1.2_8.png){width=600}
 
-![AmCAT_DockerCompose5](media/amcat-2.1.2_7.png){width=600}
+![Delete the extra .txt](media/amcat-2.1.2_9.png){width=600}
 
-Now, you can see that Windows added the “txt” extension to the file:
+::: {.callout-warning}
+# Screenshots need a retake
+These Explorer screenshots show the old `docker-compose.yml` from the `amcat4docker` repository. The steps are the same, but the pictures should be retaken with the two files from the 4.2.11 release.
+:::
 
-![AmCAT_DockerCompose6](media/amcat-2.1.2_8.png){width=600}
+On Linux or MacOS you can do the same in a terminal:
 
-All we need to do is to delete the extra ".txt":
+```bash
+mkdir amcat4 && cd amcat4
+curl -L -o docker-compose.yml https://github.com/ccs-amsterdam/amcat4/releases/download/v4.2.11/docker-compose.yml
+curl -L -o .env https://github.com/ccs-amsterdam/amcat4/releases/download/v4.2.11/default.env.example
+```
 
-![AmCAT_DockerCompose7](media/amcat-2.1.2_9.png){width=600}
+#### Start AmCAT
 
-Now the file type changes to “YML file”.
-
-
-#### Run the file via terminal
-
-Now, we will run the file via terminal. Gruber (2024) [https://www.youtube.com/watch?v=iMyCdd5nP5U](https://www.youtube.com/watch?v=iMyCdd5nP5U) shows how to do so depending on the OS. Here, we will do it for Windows.
-So, let’s open “Windows PowerShell”:
+Open a terminal. On Windows, open *Windows PowerShell*:
 
 ![Windows Power Shell](media/amcat-2.1.2_10.png){width=600}
 
-This will open the following window:
+Go to the folder with the two files with `cd` followed by the folder's path, for example:
 
-![Windows Power Shell](media/amcat-2.1.2_11.png){width=600}
+```bash
+cd ~/Documents/amcat4
+```
 
-In here, we will: (a) move to the folder where the "docker-compose.yml” is, and (b) run the "docker-compose.yml” file.
+Then start AmCAT:
 
-**(a) Move to the folder where the “docker-compose.yml” is**
+```bash
+docker compose up -d
+```
 
-For that, you will use the command `cd` followed by the path where the file is. For example, mine is in the “Download” folder, therefore, my command looks like:
+Type the command exactly like this: `docker compose`, with a space, not `docker-compose`, and nothing in front of it.
+The first time, Docker downloads the images, so this can take a few minutes.
 
-![Change Directory](media/amcat-2.1.2_12.png){width=600}
+::: {.callout-tip}
+# "no service selected"
+If Docker answers `no service selected` or starts nothing, it did not find your `.env` file.
+Check that the file is called exactly `.env` and sits next to `docker-compose.yml`, or start AmCAT with `docker compose --profile deploy up -d`.
+:::
 
-Now press enter. This will modify how the previous link looks like:
+Check that the containers are running:
 
-![Change Directory2](media/amcat-2.1.2_13.png){width=600}
+```bash
+docker compose ps
+```
 
-**(b) Run the "docker-compose.yml” file**
+You should see three running containers: `katty` (the web server with the web interface), `amcat4` (the AmCAT API) and one for Elasticsearch, named after your folder (for example `amcat4-elasticsearch-1`).
+A fourth container, for `elasticsearch-init`, runs once at the start and then stops; that is normal.
+It can take up to a minute before Elasticsearch is ready.
 
-Now, you need to run the following command: 
+In Docker Desktop you will see the same containers, grouped under the name of your folder.
 
-`# docker-compose up --pull="missing" -d`
-
-![Docker compose](media/amcat-2.1.2_14.png){width=600}
-
-Once it finishes running, it will show the following:
-
-![Docker compose2](media/amcat-2.1.2_15.png){width=600}
-
-If you navigate to Docker Desktop, you will see that AmCAT, together with other dependencies, is now listed as a container under “downloads”:
-
-![Docker Desktop with AmCAT](media/docker-dektop-running.png){width=600}
-
-We tried to write the file to contain sensible defaults for testing it locally.
-If you plan to work with AmCAT for a research project and/or plan to update the images in the future, you should have a look at the customization option.
-Otherwise, you can continue.
+::: {.callout-warning}
+# Screenshots need a retake
+The old screenshots of this step (`docker-compose up` in PowerShell, and Docker Desktop with `elastic7`, `amcat4` and `amcat4client`) show AmCAT 4.0 and were removed. New screenshots of `cd`, `docker compose up -d` and Docker Desktop with the 4.2.11 containers should be added here.
+:::
 
 ::: {.callout-note collapse=true}
 #### Customization
- 
-The current default docker-compose.yml looks like this:
 
-```{r, echo=FALSE}
-docker_compose <- readLines("https://raw.githubusercontent.com/ccs-amsterdam/amcat4docker/main/docker-compose.yml")
-knitr::asis_output(paste0(
-  "``` {.bash code-line-numbers=\"true\"}\n",
-  paste0(
-    docker_compose,
-    collapse = "\n"
-  ),
-  "\n```"  
-))
-```
+You change AmCAT's settings in the `.env` file, not in `docker-compose.yml`.
+After editing `.env`, run `docker compose up -d` again to apply the changes.
+The most important settings are:
 
-Setting the containers up from `R` or `Python` uses the same settings.
-You can leave most lines as they are, but we want to draw your attention to a couple of settings you might want to change:
+| Setting in `.env` | Default | What it does |
+| --- | --- | --- |
+| `AMCAT4_VERSION` | `latest` | Which AmCAT version to run. Set `AMCAT4_VERSION=4.2.11` to stay on this version. |
+| `AMCAT4_URL` | `http://localhost` | The address of your AmCAT. On a server use its `https://` address, without a trailing slash. |
+| `amcat4_auth` | `no_auth` | Who may use AmCAT. See [Authentication options](#authentication-options). |
+| `amcat4_admin_email` | none | An email address that is always admin, useful for setup and recovery. |
+| `ELASTIC_MEMORY` | `1g` | How much memory Elasticsearch may use, for example `4g`. Use at most half your computer's memory and at most `32g`. |
+| `ELASTIC_DATA_STORAGE` | Docker volume `elasticsearch_data` | Store the data in a folder of your choice instead (on Linux, the folder must be owned by user id 1000). |
+| `ELASTIC_SNAPSHOT_PATH` | Docker volume `snapshot_data` | Where Elasticsearch snapshots (backups) go. |
 
-- In lines `r grep("ports:", docker_compose)[1]:(grep("ports:", docker_compose) + 1)[1]`, we set the port to `80` on the host machine. This means you will be able to access the AmCAT client without specifying a port (80 is the default port your browser uses to access an address). If the port is already in use, the container will crash. In this case, change `80`to a different port and access AmCAT through, for example, `localhost:5000`.
-- In lines `r grep("discovery.type", docker_compose):(grep("ES_JAVA_OPTS", docker_compose))`, we configured Elasticsearch to form a single-node cluster and use a maximum of 4GB memory.
-- In lines `r grep("volumes:", docker_compose):(grep("volumes:", docker_compose) + 1)` we suggested a setting so Elasticsearch will store your data on a volume on the host machine. **If you do not use this, your data will be destroyed when you remove the Elasticsearch container!**. We recommend this to make it easier to back up your database and reuse it with a different installation of Elasticsearch (e.g., after an update) in the future. However, the container will not run if it does not have proper access to this folder. See the comment to solve this. Note that the suggested local path is just an example. Learn more about this in the chapter [on backups and updates](#backup,-restore-and-update-amcat).
+Your data is kept in a Docker volume, so it survives stopping, removing and updating the containers.
+It is only deleted if you remove the volume yourself, for example with `docker compose down -v`.
+
+AmCAT uses ports 80 and 443 on your computer.
+If another program already uses port 80, change the line `- "80:80"` in `docker-compose.yml` to, for example, `- "8080:80"`, set `AMCAT4_URL=http://localhost:8080` in `.env`, and open <http://localhost:8080>.
+
+On Linux servers, Elasticsearch needs `vm.max_map_count` to be at least 262144.
+Check it with `sysctl vm.max_map_count`; if it is lower, run `sudo sysctl -w vm.max_map_count=262144` and add the line `vm.max_map_count=262144` to `/etc/sysctl.conf`.
 :::
 
-Besides the comand line, it is possible to download and start the AmCAT containers (Elasticsearch, amcat4, and amcat4client) from R and python:
+#### Update, stop and back up
 
-::: {.panel-tabset}
-#### Command Line
+- **Stop AmCAT:** `docker compose stop` in the AmCAT folder, or stop it in Docker Desktop.
+- **Start it again:** `docker compose up -d`.
+- **Update:** `docker compose pull`, then `docker compose up -d`. Your data stays.
+- **Back up:** as an administrator, use the *Snapshots* page in the web interface. Snapshots are stored in `ELASTIC_SNAPSHOT_PATH`.
 
-Start a terminal and navigate to the directory where you downloaded the docker-compose.yml file^[The yaml file is written for Docker Compose V2. If you are having trouble, check your version with `docker-compose --version`. [Get the newest version as described here.](https://docs.docker.com/compose/install/other/)]:
-
-```bash
-# docker-compose up --pull="missing" -d
-```
-
-
-Check if the containers are running with:
-
-```bash
-# docker ps
-#> CONTAINER ID   IMAGE                                                  COMMAND                  CREATED              STATUS          PORTS                                   NAMES
-#> 0628bc852c79   ccsamsterdam/amcat4client:0.0.1                        "nginx -g 'daemon of…"   About a minute ago   Up 58 seconds   0.0.0.0:80->5000/tcp, :::80->5000/tcp   amcat4client
-#> 8134bcd1cbe8   ccsamsterdam/amcat4:0.0.1                              "./wait-for-it.sh el…"   About a minute ago   Up 59 seconds   5000/tcp                                amcat4
-#> 2d59e128e748   docker.elastic.co/elasticsearch/elasticsearch:7.17.7   "/bin/tini -- /usr/l…"   About a minute ago   Up 59 seconds   9200/tcp, 9300/tcp                      elastic7
-```
-
-#### R
-
-```r
-# install the required packages first:
-# remotes::install_github("JBGruber/dockr")
-# remotes::install_github("ccs-amsterdam/amcat4r")
-# amcat4r::run_amcat_docker()
-```
-
-This pulls downloads the default `docker-compose.yml` file from the same link as above.
-If you want to change the file first, just supply the path to the function afterwards:
-
-```r
-# amcat4r::run_amcat_docker("docker-compose.yml")
-```
-
-Check if the containers are running with:
-
-```r
-# amcat4r::docker_lc()
-#> # A tibble: 3 × 5
-#>   name          image                                                status        id                                       ports
-#>   <chr>         <chr>                                                <chr>         <chr>                                    <list>
-#> 1 /amcat4client ccsamsterdam/amcat4client:0.0.1                      Up 58 seconds 0628bc852c79b88a9047034cc5a03867e1d00fc… <list>
-#> 2 /amcat4       ccsamsterdam/amcat4:0.0.1                            Up 59 seconds 8134bcd1cbe82bb6c0cb8beb10df1e3a03ddc8f… <list>
-#> 3 /elastic7     docker.elastic.co/elasticsearch/elasticsearch:7.17.7 Up 58 seconds 2d59e128e748fa6ac4f5023945b5b7ab28f7ac2… <list>
-```
-
-
-#### Python
-
-```python
-# coming soon
-```
-
+::: {.callout-note}
+# Starting AmCAT from R
+The `amcat4r` function `run_amcat_docker()` still downloads an old AmCAT 4.0 setup. Do not use it for AmCAT 4.2; use the steps above instead.
 :::
-
-It might take a couple of seconds for Elasticsearch to start up.
 
 ## Access AmCAT
 
-Great! So far, we told you that you have installed AmCAT, but you cannot see it yet... AmCAT can be accessed via its Graphic User Interface (GUI) and via its Application Programming Interface (API). 
+AmCAT can be accessed via its web interface and via its Application Programming Interface (API).
 
 ::: {.callout-important}
-For AmCAT to work in Windows and MAC, Docker has to be running, i.e. open Docker Desktop. 
+For AmCAT to work on Windows and Mac, Docker Desktop has to be running.
 :::
 
+### Accessing the web interface
 
-### Accessing the GUI 
+Open your favorite browser (e.g. Chrome, Firefox, or Edge) and go to <http://localhost>.
 
-Open your favorite browser (e.g. Chrome, Firefox, or Edge) and type: <http://localhost/>. 
+With the default setting `amcat4_auth=no_auth` you do not need to log in: everyone who can reach your AmCAT can use it, which is fine on your own computer.
+Click *Projects* to see your projects, and *Create project* to make a new one.
 
+::: {.callout-warning}
+# Screenshots need a retake
+The old screenshots of this step (the start page with "Indices", "Log in" and "Continue as Guest", the MiddleCat login and the Authorize window) show the AmCAT 4.0 interface and were removed. New screenshots of the 4.2.11 start page and the Projects page should be added here.
+:::
 
-This will open a page that looks like:
+#### Test data
 
+To try AmCAT with example data, create the *State of the Union* test project with the State of the Union speeches of US presidents:
 
-![First view of the AmCAT react app in your browser](media/amcat-2.2.1_1.png){width=600}
+```bash
+docker exec amcat4 amcat4 create-test-index
+```
 
-From there, you should press  "Log in" to finish setting up your account, which will open a window that looks like:
-
-![AmCAT log in](media/amcat-2.2.1_2.png){width=600}
-
-Now, you can safely log in using your email. This will create a link that will be sent to the email you provided. Just click on it. This will display a window that looks like the one beneath, just press Authorize:
-
-![AmCAT Authorize](media/amcat-2.2.1_4.png){width=600}
-
-Now, you can just enter the server or check the [authentication options](#authentication-options):
-
-![AmCAT Authorize](media/amcat-2.2.1_5_2.png){width=600}
+This downloads the speeches and creates a project called `state_of_the_union`, which we use in the [next chapter](#document-storage).
 
 #### Authentication options
 
-If you are thinking on giving access to others, then you should first check the settings and change to your needs.
-You can do this with `amcat4 config`:
-
-::: {.panel-tabset}
-#### Command Line
+If you want to give others access to your AmCAT, set up authentication first.
+In Docker, you do this in the `.env` file, for example:
 
 ```bash
-# docker exec -it amcat4 amcat4 config
+amcat4_auth=allow_authenticated_guests
+amcat4_admin_email=you@example.com
 ```
 
-![Configuring amcat4](media/config.png)
+Then run `docker compose up -d` again.
+The options for `amcat4_auth` are:
 
-If you choose anything but `no_auth` for authentification options, you should also add a global admin user via:
+- `no_auth`: everyone who can reach the server can do anything;
+- `allow_guests`: everyone can use the server, depending on the guest role that each project sets;
+- `allow_authenticated_guests`: everyone can use the server if they sign in, depending on the guest role that each project sets.
+
+Users sign in through [MiddleCat](https://middlecat.net) with their email address.
+
+You can also make someone an administrator from the command line:
 
 ```bash
-# docker exec -t amcat4 amcat4 add-admin admin@example.com
+docker exec amcat4 amcat4 add-admin admin@example.com
 ```
 
-#### R
-
-```r
-# coming soon
-```
-
-#### Python
-
-```python
-# coming soon
-```
+::: {.callout-note}
+The interactive menu `docker exec -it amcat4 amcat4 config` from older guides writes its settings inside the container, where they are lost at the next update. With Docker, use the `.env` file instead.
 :::
-
-You can now use Middlecat to authenticate as the admin user:
-
-![After logging into the AmCAT react app in your browser](media/amcat-2-middlecat.png)
-
-<!-- Now you can access the test index at `http://localhost/`: -->
-
-<!-- ![After logging into the amcat react app in your browser](media/amcat-2.2.1_5.png) -->
 
 ## Setup on your own server
 
-If you decide not to go with Docker, for example, because you feel you need more control over what is happening, you can also run AmCAT on your system directly.
-We do not recommend this anymore and have, in fact, switched our own servers over to use the Docker images.
-If there is something wrong with the images or you simply want to customise the setup, we suggest you head over to the [GitHub repo](https://github.com/ccs-amsterdam/amcat4docker) and change the files as you like.
+If you decide not to go with Docker, you can also run AmCAT directly on your system.
+We do not recommend this, and we run our own servers with the Docker images.
 
-If you still want to go without Docker, feel free to use the example configuration below.
-We assume that if you are going this route, you are running a Linux server.
-Below we show one example setup.
-Obviously feel free to replace the suggested Linux tools like *systemd* or *nginx* with your own choice.
-
-#### amcat4 -- aka AmCAT server
-
-The first piece to set up is the AmCAT server and the Elasticsearch database it interacts with.
-To download and install Elasticsearch, refer to [their website](https://www.elastic.co/downloads/elasticsearch), or, preferably, install it through a package manager. 
-For example, if you are running Debian or Ubuntu or another distro which uses `apt` you can install Elasticsearch 7.x (which we are currently working with) like this:
+The [AmCAT repository](https://github.com/ccs-amsterdam/amcat4) holds both the API (`backend/`, Python with FastAPI) and the web interface (`frontend/`, React with Vite).
+You need Python 3.11 or newer, Node.js 20 or newer, `pnpm`, `uv`, and Elasticsearch 8.
+For a development setup, follow the "Development" section of the [AmCAT README](https://github.com/ccs-amsterdam/amcat4#development):
 
 ```bash
-# curl -fsSL https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elastic.gpg
-# echo "deb [signed-by=/usr/share/keyrings/elastic.gpg] https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee -a /etc/apt/sources.list.d/elastic-7.x.list
-# sudo apt update
-# sudo apt install elasticsearch
+git clone https://github.com/ccs-amsterdam/amcat4
+cd amcat4
+git checkout v4.2.11
+pnpm install
+pnpm dev:install
+pnpm dev:config   # creates the .env file
+pnpm start:db     # starts Elasticsearch (and optional S3 storage) in Docker
+pnpm dev          # starts the API and the web interface
 ```
 
-In the next step, you need to configure Elasticsearch:
-
-```bash
-# sudo nano /etc/elasticsearch/elasticsearch.yml
-```
-
-Configure the database to your own liking in terms of user management and exposure.
-Since we are controlling it through `amcat4`, the only two things that really matter is the address and port (and that `amcat4` still has access after you're done configuring Elasticsearch).
-<!-- We want Elasticsearch to only expose the port locally, I assume. How do you do that? -->
-So within `elasticsearch.yml`, we only look for two lines:
-
-```bash
-# network.host: localhost
-#...
-# http.port: 9200
-```
-
-You can configure the memory usage of Elasticsearch
-
-```bash
-# echo "-Xms4g" | sudo tee -a /etc/elasticsearch/jvm.options.d/memory.options
-```
-
-Leaving the values at their defaults here, we can enable the systemd service (skip this step if you've installed Elasticsearch through Docker):
-
-```bash
-# sudo systemctl daemon-reload
-# sudo systemctl enable elasticsearch
-# sudo systemctl start elasticsearch
-```
-
-You can check if everything is working with:
-
-```bash
-# curl -X GET 'http://localhost:9200'
-#> {
-#>   "name" : "amcat-opted-trekdrop0",
-#>   "cluster_name" : "amcat-opted",
-#>   "cluster_uuid" : "Sx-D89zmSx2zAcwl62u32A",
-#>   "version" : {
-#>     "number" : "7.17.6",
-#>     "build_flavor" : "default",
-#>     "build_type" : "deb",
-#>     "build_hash" : "f65e9d338dc1d07b642e14a27f338990148ee5b6",
-#>     "build_date" : "2022-08-23T11:08:48.893373482Z",
-#>     "build_snapshot" : false,
-#>     "lucene_version" : "8.11.1",
-#>     "minimum_wire_compatibility_version" : "6.8.0",
-#>     "minimum_index_compatibility_version" : "6.0.0-beta1"
-#>   },
-#>   "tagline" : "You Know, for Search"
-#> } 
-```
-
-Next, you want to setup the AmCAT server.
-You can do this wherever you like, but we will set things up at `/srv/amcat`:
-
-```bash
-sudo git clone https://github.com/ccs-amsterdam/amcat4 /srv/amcat
-sudo chown -R $USER:$USER /srv/amcat
-cd /srv/amcat
-python3 -m venv env
-env/bin/pip install -e .[dev]
-```
-
-To test if it runs as expected, you can use:
-
-```bash
-env/bin/python -m amcat4 run
-#> /srv/amcat/env/lib/python3.9/site-packages/elasticsearch/connection/base.py:200: ElasticsearchWarning: Elasticsearch #> built-in security features are not enabled. Without authentication, your cluster could be accessible to anyone. See #> https://www.elastic.co/guide/en/elasticsearch/reference/7.17/security-minimal-setup.html to enable security.
-#>   warnings.warn(message, category=ElasticsearchWarning)
-#> [INFO   :root           ] Starting server at port 5000, debug=True
-#> INFO:     Started server process [1001112]
-#> [INFO   :uvicorn.error  ] Started server process [1001112]
-#> INFO:     Waiting for application startup.
-#> [INFO   :uvicorn.error  ] Waiting for application startup.
-#> INFO:     Application startup complete.
-#> [INFO   :uvicorn.error  ] Application startup complete.
-#> INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
-#> [INFO   :uvicorn.error  ] Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
-```
-
-To check and adapt the settings of AmCAT use:
-
-```bash
-env/bin/python -m amcat4 config
-```
-
-Since you probably don't want to run AmCAT in an open ssh tab all the time, you should set it up as a service, for example, with `systemd`.
-So head over to `/etc/systemd/system` and create a new file, for example, `amcat.service`.
-
-Here is a small example to set things up:
-
-```bash
-[Unit]
-Description=Amcat4 API
-After=network.target
-Requires=elasticsearch.service
-
-[Service]
-Type=simple
-User=amcat
-Group=amcat
-WorkingDirectory=/srv/amcat/amcat4
-
-Environment=AMCAT4_ELASTIC_HOST=http://localhost:9200
-Environment=AMCAT4_DB_NAME=/srv/amcat/amcat4.db
-
-ExecStart=/srv/amcat/env/bin/uvicorn \
-        --proxy-headers \
-        --forwarded-allow-ips='*' \
-        --workers=2 \
-        --no-access-log \
-        --uds /tmp/amcat.socket \
-        --root-path /api \
-        amcat4.api:app
-
-ExecReload=/bin/kill -HUP ${MAINPID}
-RestartSec=1
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-In the above service, we run the AmCAT server as the user `amcat`.
-To create this user and hand over the ownership of the AmCAT server folder to it use:
-
-```bash
-sudo useradd amcat
-sudo chown -R amcat:amcat /srv/amcat
-```
-
-Then you can start the service and enable it to run on startup:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl start amcat.service
-sudo systemctl enable amcat.service
-```
-
-Now you can check if everything is working with
-
-```bash
-systemctl status amcat.service
-● amcat.service - Amcat4 API
-#>      Loaded: loaded (/etc/systemd/system/amcat.service; enabled; vendor preset: enabled)
-#>      Active: active (running) since Thu 2022-11-03 10:39:23 CET; 3min 29s ago
-#>    Main PID: 197173 (uvicorn)
-#>       Tasks: 4 (limit: 33532)
-#>      Memory: 86.8M
-#>         CPU: 1.770s
-#>      CGroup: /system.slice/amcat.service
-#>              ├─197173 /srv/amcat/env/bin/python3 /srv/amcat/env/bin/uvicorn --proxy-headers --forwarded-allow-ips=* --workers=2 --no-access-log --uds /tmp/amcat.socket --root-path /api amcat4.api:app
-#>              ├─197174 /srv/amcat/env/bin/python3 -c from multiprocessing.resource_tracker import main;main(4)
-#>              ├─197175 /srv/amcat/env/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork
-#>              └─197176 /srv/amcat/env/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=9) --multiprocessing-fork
-```
-
-If something went wrong, you can troubleshoot with `sudo journalctl -eu amcat.service`.
-
-## Frontend
-### amcat4client
-
-::: {.callout-note}
-If you are using AmCAT on our servers or through Docker, you can skip this section and move on to install an API client to start managing AmCAT from either the [R](#amcat4r) or [Python](#amcat4py).
-:::
-
-If you have checked port 5000 of your new AmCAT server while testing it above (i.e., `http://0.0.0.0:5000`), you were probably disappointed by a simple `{"detail":"Not Found"}` message.
-This is because the client has been split from the main package to make it easier to develop.
-You can install the React client next to AmCAT in`/srv/amcat4client` using:
-
-```bash
-cd /srv/
-sudo git clone https://github.com/ccs-amsterdam/amcat4client.git
-sudo chown -R $USER: amcat4client
-cd amcat4client
-npm install
-```
-
-If you get error messages about outdated versions of dependencies (which is likely on Ubuntu and Debian) you should update `Node.js`.
-On Debian, you can do this likes so:
-
-```bash
-su
-curl -fsSL https://deb.nodesource.com/setup_19.x | bash - &&\
-apt-get install -y nodejs
-exit
-```
-
-And the equivalent on Ubuntu:
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_19.x | sudo -E bash - &&\
-sudo apt-get install -y nodejs
-```
-
-See [this repository](https://github.com/nodesource/distributions/blob/master/README.md) for instructions for other Linux flavours.
-
-After that, you can build the React app:
-
-```bash
-npm run build
-```
-
-If your AmCAT instance will be publicly reachable, you can build the React app permanently attached to only your instance of AmCAT:
-
-```bash
-REACT_APP_FIXED_HOST=https://example.com/api npm run build
-```
-
-Once this has finished, you should hand over ownership of the React application to the previously created AmCAT user
-
-```bash
-sudo chown -R amcat:amcat .
-```
-
-Now we have an Elasticsearch and amcat4 running. 
-But they are currently not accesible.
-To solve this, we can use, for example, `nginx` to provide users access to the React frontend and the AmCAT API.
-Create a new `nginx` config file with, for example, nano:
-
-```bash
-sudo nano /etc/nginx/sites-available/amcat.conf
-```
-
-Below is a minimal example of the `amcat.conf` file, which you can copy and paste:
-For more information, visit the [uvicorn documentation website](https://www.uvicorn.org/deployment/#running-behind-nginx).
-
-```bash
-server {
-    client_max_body_size 4G;
-
-    listen 5000;
-
-    location /api/ {
-      rewrite  ^/api/(.*) /$1 break;
-      proxy_set_header Host $http_host;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-      proxy_set_header Upgrade $http_upgrade;
-      proxy_set_header Connection $connection_upgrade;
-      proxy_redirect off;
-      proxy_buffering off;
-      proxy_pass http://amcat;
-    }
-
-    location / {
-      root /srv/amcat4client/build;
-      index index.html;
-      try_files $uri $uri/ /index.html;
-    }
-
-}
-
-map $http_upgrade $connection_upgrade {
-    default upgrade;
-    '' close;
-}
-
-upstream amcat {
-    server unix:/tmp/amcat.socket;
-}
-```
-:::{.callout-warning}
-# warning about http
-
-This setup assumes that your AmCAT sever will only be available in the local network.
-If it should be accesible via the internet, we **strongly** recommend to enable https.
-You can find more information about that on the [`nginx` website](http://nginx.org/en/docs/http/configuring_https_servers.html) or [this guide](https://www.techrepublic.com/article/how-to-enable-ssl-on-nginx/).
-:::
-
-To enable the site, use:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/amcat.conf /etc/nginx/sites-enabled/amcat.conf 
-```
-
-Then simply restart `nginx`, for example, through systemd:
-
-```bash
-sudo systemctl restart nginx.service
-```
-
-To test if the API is reachable, use this:
-
-```bash
-curl http://localhost:5000/api/
-#> {"detail":"Not Found"}
-```
-
-If everything works, you can now access the client at [http://localhost:5000](http://localhost:5000), or the address of your server, if you installed AmCAT remotely:
-
-![First view of the AmCAT react app in your browser](media/amcat-1.png)
-
-The React app is always running locally in your browser, even if you've accessed it on another computer.
-So the appropriate host needs to be the route to the AmCAT server.
-In the example above, I set up an AmCAT instance in my local network on a computer with the IP address `192.168.2.180` and port `5000`.
-To access that host, you need to enter:
-
-::: {.callout-note}
-
-Host: "http://192.168.2.180:5000/api"
-
-Email: "admin"
-
-Password: "admin"
-
-:::
-
-Just replace `192.168.2.180` with the address of the machine you set up AmCAT on.
-
-![After logging into the AmCAT react app in your browser](media/amcat-2-remote.png)
-
-Success! However, the interface doesn't show much at this point, since we added no data yet.
-We will do that in the [storage chapter](#document-storage).
+For a production server without Docker, serve the built web interface (`frontend/`) with a web server such as Caddy or nginx, and pass the `/api` path to the AmCAT API on port 5000.
+The [Caddyfile](https://github.com/ccs-amsterdam/amcat4/blob/v4.2.11/frontend/Caddyfile) in the repository shows the routes.
+The API already serves everything under `/api`, so do not add a `--root-path` or rewrite the path.
 
 ### API Client
+
+Most screens of the web interface have a *Show code* button that writes the matching R or Python code for you.
 
 ::: {.panel-tabset}
 #### R
 
-The `R` client is called `amcat4r` and can be installed via the following command in `R` (install `remotes` first if you don't have it yet):
+The `R` client is called `amcat4r`. Install it from R-universe:
 
 ```{r}
 #| eval: false
-remotes::install_github("ccs-amsterdam/amcat4r")
+install.packages("amcat4r", repos = c("https://ccs-amsterdam.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-If you have set up the AmCAT suite as shown above, you should be able to log into the database:
+Then log in to your AmCAT. The API address is the AmCAT address followed by `/api`:
 
 ```{r}
 #| eval: false
 library(amcat4r)
-login("http://localhost/api",  username = "admin", password = "supergeheim")
+amcat_login("http://localhost/api")
+```
+
+On a server that requires login, create an API key under *API Keys* in your account menu in the web interface, and use it:
+
+```{r}
+#| eval: false
+amcat_login("https://amcat4.labs.vu.nl/api", api_key = "your_api_key")
 ```
 
 If this does not throw an error, you have set everything up correctly.
-
 
 #### Python
 
@@ -660,12 +328,19 @@ Install `amcat4py` from the command line through `pip`:
 ```bash
 pip install amcat4py
 ```
-The you can open Python and log in:
 
-```
+Then you can open Python and log in:
+
+```python
 from amcat4py import AmcatClient
 
-amcat = AmcatClient("http://localhost/amcat")
+amcat = AmcatClient("http://localhost/api")
+```
+
+On a server that requires login, use an API key from *API Keys* in your account menu:
+
+```python
+amcat = AmcatClient("https://amcat4.labs.vu.nl/api", api_key="your_api_key")
 ```
 
 If this does not throw an error, you have set everything up correctly.

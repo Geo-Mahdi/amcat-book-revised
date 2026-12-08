@@ -1,9 +1,8 @@
+# Revised copy: no automatic publishing. Run by hand to test that the book renders.
 on:
   workflow_dispatch:
-  push:
-    branches: main
 
-name: Quarto Publish
+name: Quarto Render (no publish)
 
 jobs:
   build-deploy:
@@ -62,11 +61,3 @@ jobs:
           mv index.html ./_book/index.html
           mv home_files ./_book/home_files
           echo "QUARTO_OUTPUT=./_book/book" >> $GITHUB_ENV
-          
-      - name: Publish
-        uses: quarto-dev/quarto-actions/publish@v2
-        with:
-          render: false
-          target: netlify
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          
