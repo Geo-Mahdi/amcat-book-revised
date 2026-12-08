@@ -7,6 +7,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 cp -r "$ROOT"/. "$TMP"/ && rm -rf "$TMP/.git"
 python3 -I "$ROOT/tools/strip_code_chunks.py" "$TMP"
+# the package table in index.qmd needs R; replace its intro sentence
+sed -i 's/^This version of the book was built with the following packages and versions:$/This version of the book describes AmCAT 4.2.11, the last release of AmCAT that uses Elasticsearch./' "$TMP/index.qmd"
 sed -i 's/^  title: "amcat-book"/  title: "The AmCAT book"\n  subtitle: "Revised for AmCAT 4.2.11, the last Elasticsearch release"\n  author: "AmCAT team"/' "$TMP/_quarto.yml"
 (cd "$TMP" && quarto render --to typst)
 mkdir -p "$ROOT/rendered"
