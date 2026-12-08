@@ -8,7 +8,7 @@ bibliography: references.bib
 
 
 This chapter covers how you can upload, change, query, and delete documents and indexes in AmCAT.
-Some basic tasks are implemented in the [Web user interface](#manage-documents-with-a-client), for the rest you need to use [one of the clients](#manage-documents-with-a-client) in `R` or `Python` or another means to call the API (e.g., through [cURL](https://en.wikipedia.org/wiki/CURL) as shown below).
+Some basic tasks are implemented in the [Web user interface](#manage-documents-with-the-graphic-user-interface), for the rest you need to use [one of the clients](#manage-documents-with-the-api) in `R` or `Python` or another means to call the API (e.g., through [cURL](https://en.wikipedia.org/wiki/CURL) as shown below).
 You can also use the API calls to build your own client.
 
 More information on the API can be found on every AmCAT instance at `/api/docs` (e.g., <http://localhost/api/docs>).
@@ -202,7 +202,7 @@ curl -s http://localhost/api/index/state_of_the_union/users
 ```
 :::
 
-We will learn more about these roles in the chapter on [access management](#document-sharing-and-access-management).
+We will learn more about these roles in the chapter on [access management](#access-management).
 To see what an index looks like, we can query it leaving all fields blank to request all data at once:
 
 ::: {.panel-tabset}
@@ -324,7 +324,7 @@ curl -s -X POST http://localhost/api/index/state_of_the_union/query \
 ```
 :::
 
-We will learn more about queries later on in the [Writing a Query]() chapter.
+We will learn more about queries later on in the chapter on searching.
 
 Instead of adding whole documents, you can also change fields in an index.
 Fields are similar to columns in a table in Excel.

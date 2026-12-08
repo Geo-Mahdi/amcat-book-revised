@@ -25,3 +25,10 @@ Screenshots and diagrams that show the old AmCAT 4.0 interface are marked in the
 ## Build
 
 You need [Quarto](https://quarto.org) and R to render the book (see `renv.lock`). `make all` starts an AmCAT 4.2.11 in Docker, loads the test data and renders the book.
+
+## Ready-made versions
+
+- [rendered/amcat-book.pdf](rendered/amcat-book.pdf): the whole book as PDF (57 pages).
+- [rendered/amcat-book.md](rendered/amcat-book.md): the whole book as one Markdown file (pictures from `media/`).
+
+Both were made with `tools/render-static.sh` (Quarto 1.12, Typst for the PDF, no R or LaTeX needed). Code is shown but not run. Run the script again after changing the chapters.

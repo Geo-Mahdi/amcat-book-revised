@@ -23,7 +23,7 @@ You can add users with their respective roles using the [Graphic User Interface 
 
 ### Access Managament via the Graphic User Interface
 
-To modify the access to a project, the project has to already exist. For this example, I will refer to the project "Example Index" that we created in chapter 3 [Document Storage](#03._storage). Nevertheless, all the steps apply to any other project.
+To modify the access to a project, the project has to already exist. For this example, I will refer to the project "Example Index" that we created in chapter 3 [Document Storage](#document-storage). Nevertheless, all the steps apply to any other project.
 
 ::: {.callout-warning}
 # Screenshots need a retake
